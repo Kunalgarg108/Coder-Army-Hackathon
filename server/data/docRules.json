@@ -1,0 +1,48 @@
+[
+  {
+    "condition": "Diabetes / Blood Sugar",
+    "keywords": [
+      "diabetes",
+      "sugar",
+      "hba1c",
+      "insulin",
+      "metformin",
+      "diabetic"
+    ],
+    "suggestedDocument": "Latest HbA1c Blood Sugar Report (within last 6 months)"
+  },
+  {
+    "condition": "Hypertension / Blood Pressure",
+    "keywords": [
+      "bp",
+      "blood pressure",
+      "hypertension",
+      "amlodipine",
+      "telmisartan"
+    ],
+    "suggestedDocument": "Recent Doctor Prescription or BP Monitoring Note"
+  },
+  {
+    "condition": "Thyroid",
+    "keywords": ["thyroid", "tsh", "thyronorm", "hypothyroid", "hyperthyroid"],
+    "suggestedDocument": "Latest Thyroid Profile (TSH) Lab Report"
+  },
+  {
+    "condition": "Asthma / Respiratory",
+    "keywords": ["asthma", "inhaler", "breathing", "wheezing", "bronchitis"],
+    "suggestedDocument": "Recent Pulmonologist Consultation Note"
+  },
+  {
+    "condition": "Cardiac / Chest Symptoms",
+    "keywords": [
+      "chest",
+      "heart",
+      "cardiac",
+      "ecg",
+      "angioplasty",
+      "stent",
+      "palpitation"
+    ],
+    "suggestedDocument": "Recent ECG / Cardiology Discharge Summary"
+  }
+]

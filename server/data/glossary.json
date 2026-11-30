@@ -1,0 +1,30 @@
+[
+  {
+    "term": "Pre-existing Condition",
+    "plainEnglish": "Any health condition, illness, or injury that you already had symptoms of or received treatment for before starting your new health insurance policy."
+  },
+  {
+    "term": "Waiting Period",
+    "plainEnglish": "The set amount of time after buying your policy during which claims for certain declared pre-existing conditions are not yet covered. After this period ends, they are covered normally."
+  },
+  {
+    "term": "Deductible",
+    "plainEnglish": "The fixed amount you agree to pay out of your own pocket for medical bills before your insurance plan starts paying the rest."
+  },
+  {
+    "term": "Co-payment",
+    "plainEnglish": "A fixed percentage of an approved hospital bill (for example, 10%) that you share with the insurer, while the insurer pays the remaining percentage."
+  },
+  {
+    "term": "Underwriting",
+    "plainEnglish": "The review process where a trained human reviewer looks at your age, coverage amount, and health details to confirm policy terms fairly."
+  },
+  {
+    "term": "Nominee",
+    "plainEnglish": "The family member or trusted person you choose to receive policy benefits if something happens to you."
+  },
+  {
+    "term": "Non-disclosure",
+    "plainEnglish": "Leaving out or giving incorrect information about a known health condition on your application. Sharing honest details upfront protects your future claims from being rejected."
+  }
+]
