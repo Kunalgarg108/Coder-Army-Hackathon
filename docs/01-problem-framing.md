@@ -18,7 +18,7 @@ Because real company policies aren't provided, we are building around four expli
 
 ## 2. Candidate Problems Shortlist
 
-We looked at three pain points in ApexTech's candidate onboarding flow:
+We looked at three main points in ApexTech's candidate onboarding flow:
 
 1. **Pre-Screening Friction, Duplicate Spam & Opaque Rejections (Selected)**  
    * **Who:** Job applicants and talent screening teams.  
