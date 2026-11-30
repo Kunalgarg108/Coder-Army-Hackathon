@@ -1,74 +1,52 @@
-# Stage 1: Problem Framing — HireGate AI
-**Fictional Company:** ApexTech Systems  
-**Sector:** Enterprise Talent Acquisition & Candidate Onboarding  
-**Checkpoint Tag:** `stage1-complete`
+# Stage 1: Problem Framing — ClearStart
+
+## 1. Sector & Assumed Rules
+* **Sector:** Individual Health Insurance (fictional company: **ClearStart Health**).
+* **Assumed Rules:** Ages **18–65**, online cover **₹1L–₹50L**, synthetic data only. Any declared health condition **must** go to a human reviewer. AI never gives medical advice, sets prices, or rejects customers.
 
 ---
 
-## 1. Chosen Sector & Assumed Rules
-The challenge brief leaves the industry sector open so teams can define their own domain and constraints. We are focusing on **Candidate Onboarding** in **Enterprise Recruitment**—taking job applicants from initial interest to a verified application and skill check at a fictional tech company, **ApexTech Systems**.
+## 2. Candidate Problems
 
-Because real company policies aren't provided, we are building around four explicit assumptions:
-* **6-Month Role Cooldown:** An applicant can only apply to the same role once every 180 days, tracked via normalized phone numbers (`libphonenumber`) and OTP verification. Being blocked from one role does not stop them from matching with other open roles.
-* **Hard Rules First:** Non-negotiable requirements (cooldown status, minimum experience, mandatory certifications/work authorization) are checked deterministically in code before any AI runs.
-* **No Silent Rejections:** Every rejection must show the exact failed rule or missing skill backed by quotes from the candidate's resume.
-* **Privacy & Synthetic Data:** Direct PII (name, phone, email, address) is stripped before calling an LLM, and all test resumes/records in this repo are 100% synthetic.
+| Problem | Stage | Status | Why? |
+| :--- | :--- | :--- | :--- |
+| **1. ClearStart** *(Vague health disclosures)* | During Application | **Selected** | Fixes the root cause of delays and protects future claims; strongest need for AI + human review. |
+| **2. ID & Document Checker** *(Blurry/mismatched uploads)* | Document Upload | **Parked** | Already solved by standard KYC tools; high risk to build OCR reliably in 4 hours. |
+| **3. Plain-English Status Tracker** *(Confusing waiting updates)* | After Submission | **Parked** | Fixes the symptom after delays happen; better as a Phase 2 add-on. |
 
----
-
-## 2. Candidate Problems Shortlist
-
-We looked at three main points in ApexTech's candidate onboarding flow:
-
-1. **Pre-Screening Friction, Duplicate Spam & Opaque Rejections (Selected)**  
-   * **Who:** Job applicants and talent screening teams.  
-   * **Why it matters:** Candidates waste time filling out long application forms before knowing if they even qualify. Recruiters get flooded with repeat submissions within 6 months, and rejected applicants get generic "unfortunately" emails with no feedback or redirection to better-fitting roles.  
-   * **What we know vs. assume:** We know from the brief that onboarding requires collecting documents, checking eligibility, and communicating clear outcomes. We assume a resume-first check with a 6-month phone cooldown cuts spam, and we hypothesize that evidence-backed rejections plus alternative role matching will retain good candidates. We still need to test how often unconventional resumes get misclassified or how many candidates complete follow-up clarification questions.
-
-2. **Post-Offer Background Verification (BGV) Delays (Parked)**  
-   * **Who:** Offer-accepted hires and HR compliance teams.  
-   * **Why it matters:** New hires often wait weeks to join while employment history, degrees, and ID proofs are manually verified across third-party agencies.  
-   * **What's unknown:** Real BGV requires live integrations with external verification vendors, universities, and government databases, which we cannot access in a 4-hour build.
-
-3. **Technical Interview Scheduling Bottlenecks (Parked)**  
-   * **Who:** Shortlisted candidates and engineering interviewers.  
-   * **Why it matters:** Good candidates drop out when manual calendar coordination across panels and time zones takes days.  
-   * **What's unknown:** Without live company calendar APIs and interviewer load rules, this becomes a mock scheduling exercise rather than a real test of screening logic.
+* **Problem 1 (Selected):** Customers struggle with medical jargon and type vague health answers (e.g., *"had sugar issue 2 years ago"*). This causes slow reviewer email back-and-forth, customer drop-off, and future claim denials. *(Unknown: real drop-off rates and reviewer time saved.)*
+* **Problem 2 (Parked):** Bad ID photos or mismatched names are accepted silently and rejected days later, frustrating users and staff. *(Unknown: share of delays caused by bad uploads vs. health forms.)*
+* **Problem 3 (Parked):** Confusing waiting statuses (e.g., *"Code 402"*) trigger anxious support calls and cancellations. *(Unknown: exact support call volume caused by status wording.)*
 
 ---
 
-## 3. Selected Problem & Rationale
-
-### Problem Statement
-Applicants have to fill out lengthy forms before finding out if they meet basic role criteria, recruiters deal with repeat applications inside a 6-month window, and rejected candidates receive no explanation or alternative job matches.
-
-### Why We Picked This Problem
-* **Fixes the front door:** It improves the first step of onboarding for every single applicant, not just late-stage hires.
-* **Realistic 4-hour scope:** Phone OTP + cooldown checks, resume parsing, rule evaluation, AI scoring, clarification questions, and a pre-filled form can all be built and tested end-to-end without external third-party dependencies.
-* **Clean split between rules and AI:** Cooldowns and hard minimums belong in deterministic code, while semantic skill matching, evidence extraction, and follow-up questions are where an LLM actually helps.
-
-### Evidence & Assumptions Breakdown
-* **Given (from brief):** ApexTech must move prospective applicants from initial interest to an active relationship by collecting information/documents, reviewing eligibility, and communicating clear outcomes.
-* **Researched:** None cited in Stage 1—rather than pulling unverified hiring stats during a 90-minute sprint, we are treating our impact estimates as hypotheses to test with synthetic cases in Stage 4 (and real ATS funnel logs in production).
-* **Assumption:** Normalizing phone numbers to E.164 and requiring an OTP before locking a 6-month cooldown prevents duplicate spam without letting someone lock out another person's number.
-* **Hypothesis:** Giving rejected candidates exact resume citations, a short upskilling checklist, and one-click matching to other open roles improves candidate experience without extra recruiter effort.
-
-### Approaches We Considered
-* **Keyword-only ATS filter:** Fast and deterministic, but misses transferable skills (e.g., rejecting someone who knows *FastAPI/Express* when the JD says *REST APIs*) and gives unhelpful rejections.
-* **Pure LLM screening:** Too risky—an LLM can hallucinate requirements, fall for prompt injections hidden in PDFs, or override hard company rules.
-* **Our Choice (Three-Layer Gatekeeper):** Layer 1 checks hard rules and 6-month cooldowns in SQL/code. Layer 2 uses an LLM (with PII masked) to score 5 weighted dimensions using verbatim resume quotes. Layer 3 routes the candidate to *Approve (Auto-Fill Form)*, *Clarify (2–3 AI follow-up questions)*, *Alternative Roles*, or *Human Review*.
-
-### Where AI Adds Value vs. Where We Keep It Out
-* **Use AI for:** Matching equivalent skills/projects against JD criteria, pulling verbatim resume quotes as evidence, asking 2–3 targeted clarification questions on borderline resumes, matching rejected profiles to other open roles, and flagging contradictions between resume text and form inputs.
-* **Do NOT use AI for:** Phone normalization, 6-month cooldown enforcement, hard experience/degree cutoffs, or final autonomous overrides (recruiters can always override AI decisions with a logged reason).
-
-### Target Outcomes & Open Questions
-* **Goals:** Zero duplicate applications per role within 6 months; 100% of rejections backed by resume quotes and alternative role suggestions; faster form submission via auto-fill; full audit log of rules, AI scores, and human overrides.
-* **Open questions:** Where to set the exact score cutoffs between *Strong Match* and *Borderline*, and whether stripping names/emails is enough to prevent indirect bias from college or company names.
+## 3. Selected Problem: ClearStart
+* **Problem Statement:** During online health insurance signup, confusing terms lead to vague health disclosures—causing slow manual follow-ups for underwriters, customer drop-off, and risk of future claim rejections.
+* **Who is Affected:** New health insurance applicants and human underwriting reviewers.
+* **Alternatives Rejected:**
+  * *50+ rigid checkboxes (No AI):* Overwhelms customers and increases form drop-off.
+  * *Mandatory phone calls (Pure Human):* Slow and expensive to scale.
+  * *Auto-approving AI:* Unsafe, biased, and vulnerable to errors or prompt injection.
+* **AI vs. Normal Code vs. Humans:**
+  * **AI:** Asks 1–3 simple follow-up questions for vague text, explains jargon using an approved glossary only, and summarizes cases with exact customer quotes + a draft email.
+  * **Normal Code:** Checks age/coverage limits, flags declared conditions for human review, shows an *optional* doc upload ("Upload or Send Later") for standard conditions, and checks for prompt injection.
+  * **Human Reviewer:** Makes all final decisions (Approve, Request Document, Escalate).
+* **Success Indicators:** Higher first-time form completeness, fewer follow-up emails, faster review speed, and lower drop-off.
+* **What Remains Uncertain:** Whether live follow-up questions feel helpful or intrusive to users, and how well AI handles complex multi-condition histories.
 
 ---
 
-## 4. Parked Problems & Next Steps
+## 4. Evidence & Assumptions
 
-* **Parked Problem 2 (Post-Offer BGV):** Parked because authentic verification needs third-party agency and university APIs we don't have today. *Next step:* Reuse our document parser and resume-vs-form contradiction detector in Phase 2 to cross-check uploaded payslips, relieving letters, and degree certificates before HR sign-off.
-* **Parked Problem 3 (Interview Scheduling):** Parked because calendar coordination is mostly a deterministic ERP workflow where AI adds little core value compared to screening. *Next step:* Trigger automated interviewer slot matching right after a candidate finishes our post-application skill check.
+| Type | Statement | How to Validate Later |
+| :--- | :--- | :--- |
+| **Given** | Fictional company, digital/assisted signup, synthetic data only, 4-part prototype with AI guardrails. | Fixed challenge brief boundary. |
+| **Researched** | Insurers need clear medical disclosure (type, timeline, treatment) to underwrite accurately and avoid claim disputes. | Confirm exact wording with licensed underwriters and compliance teams. |
+| **Assumption** | Age 18–65, ₹50L online limit, and mandatory mid-form PDF uploads increase customer drop-off. | Replace with real insurer rules; A/B test optional vs. mandatory uploads. |
+| **Hypothesis** | Instant AI follow-up questions and quote-backed summaries cut email back-and-forth without hurting conversions. | Run a pilot with real reviewers and test users measuring email count and completion rate. |
+
+---
+
+## 5. Parked Problems — Next Steps
+* **ID & Document Checker:** Measure real upload-rejection rates first; if high, plug a proven third-party OCR check right before ClearStart's form in Phase 2.
+* **Plain-English Status Tracker:** Reuse ClearStart's AI summarizer and human-approval flow in Phase 2 to turn internal status codes into clear customer updates.
